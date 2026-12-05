@@ -55,6 +55,16 @@ Weibull AFT 用标准化测量估计对数尺度和一个全局形状参数。�
 
 审批后 `capacity` 是可用复测台位数。班长按条件概率、计划开机倒计时和编号排序领取，交接按织机分组计数、剩余排程和待建立基准数据的钢筘。容量为零仍返回所有待办编号。
 
+## 两版寿命模型盲比
+
+`backend/src/domain/trial/` 提供两版钢筘寿命模型的同批筘盲比状态机（仅依赖标准库，状态落盘可中断恢复）：两版对同一批筘逐一封存生存分布，避开任一版训练用过的筘；揭盲前回读隐去实测时数与毛刺记录；以含右删失的平均负对数似然定胜负，低者胜、平分并列。没封齐的场次按预排次序换同机台备用筘，凑不齐则记 `no_verdict` 不判胜；换筘原因、逐筘得分与审计轨迹均可回读。规则映射、CLI 与测试见 [`backend/src/domain/trial/README.md`](backend/src/domain/trial/README.md)，端到端示例：
+
+```bash
+cd backend
+python -m scripts.trial_demo /tmp/reed-trial-demo
+python -m unittest discover -s tests -v
+```
+
 ## 观测与算法
 
 每行均需提供批次内唯一的 `id`。范围、参数默认值和错误由 `/api/workflow` 与 API 共同约束。
